@@ -135,6 +135,6 @@ const WORKOUTS = {
 const SPENDING = {
   id: "spending",
   name: "Spending",
-  currency: "USD", // a three-letter code, such as "CAD" or "EUR"
+  currency: "CAD", 
   categories: ["Food", "Transport", "School", "Bills", "Fun", "Other"],
 };

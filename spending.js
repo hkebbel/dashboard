@@ -14,7 +14,12 @@ spendingFields.category.replaceChildren(
 );
 
 function showMoney(cents) {
-  const format = { style: "currency", currency: SPENDING.currency };
+  // narrowSymbol shows "$" instead of "CA$" on devices set to another country.
+  const format = {
+    style: "currency",
+    currency: SPENDING.currency,
+    currencyDisplay: "narrowSymbol",
+  };
   return (cents / 100).toLocaleString(undefined, format);
 }
 
