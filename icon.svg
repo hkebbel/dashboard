@@ -1,0 +1,18 @@
+<!-- The browser tab icon. The iPhone uses icon.png, which is a picture of this same design. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <rect width="180" height="180" fill="#0f766e"/>
+  <!-- Gear: one bar through the middle makes two teeth, so four bars make eight -->
+  <g fill="#ffffff">
+    <rect x="76" y="20" width="28" height="140" rx="6"/>
+    <rect x="76" y="20" width="28" height="140" rx="6" transform="rotate(45 90 90)"/>
+    <rect x="76" y="20" width="28" height="140" rx="6" transform="rotate(90 90 90)"/>
+    <rect x="76" y="20" width="28" height="140" rx="6" transform="rotate(135 90 90)"/>
+    <circle cx="90" cy="90" r="54"/>
+  </g>
+  <circle cx="90" cy="90" r="41" fill="#0f766e"/>
+  <!-- Rising arrow -->
+  <g fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M65 106 L82 89 L93 99 L114 76"/>
+    <path d="M98 74 L115 74 L115 91"/>
+  </g>
+</svg>
