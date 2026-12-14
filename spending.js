@@ -22,6 +22,11 @@ function addUp(expenses) {
   return expenses.reduce((total, expense) => total + expense.cents, 0);
 }
 
+// month looks like "2026-12"
+function expensesInMonth(month) {
+  return data.expenses.filter((expense) => expense.date.startsWith(month));
+}
+
 // ---------- Drawing the month ----------
 
 function drawSpending() {
@@ -29,10 +34,9 @@ function drawSpending() {
 
   const now = new Date();
   const firstDay = new Date(now.getFullYear(), now.getMonth() - spendingMonthsAgo, 1);
-  const month = toDateText(firstDay).slice(0, 7); // e.g. "2026-12"
-  const expenses = data.expenses
-    .filter((expense) => expense.date.startsWith(month))
-    .toSorted((a, b) => b.date.localeCompare(a.date)); // newest first
+  const expenses = expensesInMonth(toDateText(firstDay).slice(0, 7)).toSorted((a, b) =>
+    b.date.localeCompare(a.date) // newest first
+  );
 
   const monthName = firstDay.toLocaleDateString(undefined, { month: "long", year: "numeric" });
   const stepper = makeStepper(monthName, {

@@ -123,10 +123,15 @@ document.querySelector("#edit-recipe-button").onclick = () => {
 
 // ---------- Adding and editing ----------
 
+// Pass a saved recipe to edit it, null for a blank form, or a recipe without an id
+// (from recipe-import.js) to check it before it is saved for the first time.
 function editRecipe(recipe) {
-  editingRecipeId = recipe ? recipe.id : null;
-  find("#recipe-dialog-title").textContent = recipe ? "Edit recipe" : "New recipe";
-  find("#delete-recipe-button").hidden = !recipe;
+  const isPasted = Boolean(recipe && !recipe.id);
+  editingRecipeId = recipe?.id ?? null;
+  find("#recipe-dialog-title").textContent = isPasted
+    ? "Check your recipe"
+    : recipe ? "Edit recipe" : "New recipe";
+  find("#delete-recipe-button").hidden = !editingRecipeId;
 
   fillSelect(recipeFields.category, RECIPES.categories, recipe?.category);
   recipeFields.recipeName.value = recipe?.name ?? "";
@@ -135,7 +140,8 @@ function editRecipe(recipe) {
   recipe?.ingredients.forEach(addIngredientRow);
   if (!recipe?.ingredients.length) addIngredientRow();
 
-  recipeBeforeEdit = JSON.stringify(readRecipeForm());
+  // A pasted recipe is unsaved from the start, so Cancel always asks first.
+  recipeBeforeEdit = isPasted ? "" : JSON.stringify(readRecipeForm());
   recipeDialog.showModal();
 }
 

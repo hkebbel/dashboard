@@ -46,10 +46,12 @@ function drawHabits() {
   if (sections.length === 0) {
     sections.push(make("p", "grocery-summary", "No habits yet. Add your first one above."));
   }
-  find("#board").replaceChildren(stepper, ...sections);
+  // makeSleepSection() is in sleep.js
+  find("#board").replaceChildren(stepper, makeSleepSection(day), ...sections);
 }
 
-function makeHabitRow(habit, day) {
+// canEdit is false on the Today tab, which leaves out the rename and delete buttons.
+function makeHabitRow(habit, day, canEdit = true) {
   const row = make("div", "grocery-item");
 
   const label = make("label");
@@ -68,6 +70,8 @@ function makeHabitRow(habit, day) {
   const text = make("span", "entry-text");
   text.append(make("span", "", habit.name), make("span", "entry-detail", describeProgress(habit)));
   label.append(checkbox, text);
+  row.append(label);
+  if (!canEdit) return row;
 
   const renameButton = makeButton("✎", () => {
     const name = prompt("Rename this habit:", habit.name)?.trim();
@@ -79,7 +83,7 @@ function makeHabitRow(habit, day) {
     update({ habits: data.habits.filter((old) => old.id !== habit.id) });
   }, "Delete " + habit.name);
 
-  row.append(label, renameButton, removeButton);
+  row.append(renameButton, removeButton);
   return row;
 }
 

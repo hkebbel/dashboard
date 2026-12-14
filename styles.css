@@ -66,6 +66,18 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 button.danger { color: var(--danger); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
+#backup-reminder {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 16px 12px;
+  padding: 8px 8px 8px 12px;
+  border: 1px solid var(--accent);
+  border-radius: var(--corner);
+}
+#backup-reminder button { flex: none; }
+
 /* TABS */
 #tabs { display: flex; gap: 8px; overflow-x: auto; padding: 4px 16px; }
 #tabs button { flex: none; }
@@ -118,7 +130,7 @@ button.danger { color: var(--danger); }
   font-size: 0.8rem;
 }
 
-/* The "add" forms above the groceries, habits, workouts and spending lists */
+/* The "add" forms above the lists */
 .entry-form { display: flex; flex-wrap: wrap; gap: 8px; max-width: 640px; padding: 16px 16px 0; }
 .entry-form input { flex: 1 1 100%; min-width: 0; }
 .entry-form input.short { flex: 1 1 130px; }
@@ -164,13 +176,32 @@ button.danger { color: var(--danger); }
 .amount-text { text-align: right; font-variant-numeric: tabular-nums; }
 .big-number { margin: 0 0 4px; font-size: 2rem; font-weight: 600; }
 
+.entry button.repeat { width: auto; padding: 0 8px; color: var(--text); text-decoration: underline; }
+
+/* Sleep and the workout log, whose forms sit inside their sections */
+#sleep-form { display: flex; align-items: flex-end; gap: 8px; }
+#sleep-form label { flex: 1 1 0; min-width: 0; color: var(--muted); font-size: 0.9rem; }
+#sleep-form input { display: block; width: 100%; min-width: 0; margin-top: 4px; color: var(--text); font-size: 1rem; }
+.aisle .entry-form { margin-bottom: 12px; padding: 0; }
+
+/* Goals */
+.goal-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; overflow-wrap: anywhere; }
+.goal-heading h2 { margin: 0; }
+.progress { margin: 12px 0 6px; background: var(--card); border-radius: 0 4px 4px 0; overflow: hidden; }
+.log-form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.log-form input { flex: 1 1 110px; min-width: 0; }
+summary { display: list-item; padding: 12px 0; cursor: pointer; }
+
 /* Category name and amount on one line, with the bar below. */
 .bar-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin-top: 12px; }
 .bar { grid-column: 1 / -1; height: 10px; min-width: 2px; background: var(--accent); border-radius: 0 4px 4px 0; }
 
 /* RECIPES */
-#recipe-tools { display: flex; gap: 8px; max-width: 640px; padding: 16px 16px 0; }
-#recipe-search { flex: 1; min-width: 0; }
+#recipe-tools { display: flex; flex-wrap: wrap; gap: 8px; max-width: 640px; padding: 16px 16px 0; }
+#recipe-search { flex: 1 1 100%; min-width: 0; }
+#recipe-tools button { flex: 1; }
+#paste-message { color: var(--danger); }
+#paste-message:empty { display: none; }
 #add-to-groceries-button { width: 100%; margin-top: 8px; }
 #recipe-view-steps { white-space: pre-line; overflow-wrap: anywhere; line-height: 1.5; }
 .hint { margin: 0 0 4px; color: var(--muted); font-size: 0.9rem; }
@@ -200,7 +231,7 @@ dialog h3 { margin: 16px 0 8px; font-size: 1rem; }
 dialog label { display: block; margin-bottom: 12px; }
 dialog input, dialog select, dialog textarea { display: block; width: 100%; margin-top: 4px; }
 .dialog-buttons { display: flex; justify-content: flex-end; gap: 8px; }
-#delete-button, #delete-recipe-button { margin-right: auto; }
+#delete-button, #delete-recipe-button, #delete-goal-button { margin-right: auto; }
 button:disabled { opacity: 0.6; cursor: default; }
 
 /* PHONES: one column fills most of the screen, and swiping snaps to the next. */

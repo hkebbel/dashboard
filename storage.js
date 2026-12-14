@@ -10,7 +10,9 @@ const EMPTY_DATA = {
   groceries: [],
   recipes: [],
   habits: [],
+  nights: [], // sleep
   workouts: [],
+  goals: [],
   expenses: [],
 };
 
@@ -23,6 +25,16 @@ const storage = {
 
   async save(data) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  },
+
+  // When this device last made a backup, like "2026-12-14", or null if it never has.
+  // Kept apart from your data, so importing a backup doesn't change it.
+  getLastBackup() {
+    return localStorage.getItem(STORAGE_KEY + "-last-backup");
+  },
+
+  setLastBackup(date) {
+    localStorage.setItem(STORAGE_KEY + "-last-backup", date);
   },
 
   // Turns saved text back into data, and stops if it isn't from this app.
@@ -44,8 +56,17 @@ const storage = {
       data.recipes.every((recipe) => isListOf(recipe.ingredients, "amount", "name", "aisle")) &&
       isListOf(data.habits, "id", "name", "routine") &&
       data.habits.every((habit) => Array.isArray(habit.days)) &&
+      isListOf(data.nights, "date", "bed", "wake") &&
       isListOf(data.workouts, "id", "date", "type", "notes") &&
       data.workouts.every(({ minutes }) => minutes === null || Number.isFinite(minutes)) &&
+      isListOf(data.goals, "id", "name", "type", "unit", "by") &&
+      data.goals.every(
+        (goal) =>
+          Number.isFinite(goal.start) &&
+          Number.isFinite(goal.target) &&
+          isListOf(goal.entries, "date") &&
+          goal.entries.every((entry) => Number.isFinite(entry.value))
+      ) &&
       isListOf(data.expenses, "id", "date", "category", "description") &&
       data.expenses.every((expense) => Number.isInteger(expense.cents));
 

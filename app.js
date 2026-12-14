@@ -2,10 +2,11 @@
 // The pattern throughout: change `data`, save it, then redraw the board.
 
 // The tabs, left to right. Reorder this list to reorder them.
-const TABS = [...BOARDS, GROCERIES, RECIPES, HABITS, WORKOUTS, SPENDING];
+const TABS = [TODAY, ...BOARDS, GROCERIES, RECIPES, HABITS, WORKOUTS, SPENDING];
 
 // Tabs that aren't boards each have their own file with a function that draws them.
 const LIST_TABS = {
+  today: drawToday,
   groceries: drawGroceries,
   recipes: drawRecipes,
   habits: drawHabits,
@@ -15,6 +16,7 @@ const LIST_TABS = {
 
 let data = EMPTY_DATA; // from storage.js
 let currentBoard = TABS[0]; // the tab you are looking at
+let editingBoard = null; // the board that card belongs to
 let editingId = null; // id of the card open in the pop-up, or null for a new one
 
 const find = (selector) => document.querySelector(selector);
@@ -60,8 +62,8 @@ function makeStepper(title, { back, forward, canGoForward }) {
   return stepper;
 }
 
-// One line in the workout or spending log.
-function makeEntry({ title, details, amount, onRemove }) {
+// One line in a log or history. amount and onRepeat are optional.
+function makeEntry({ title, details, amount, onRepeat, onRemove }) {
   const row = make("div", "entry");
   const text = make("div", "entry-text");
   text.append(
@@ -70,6 +72,11 @@ function makeEntry({ title, details, amount, onRemove }) {
   );
   row.append(text);
   if (amount) row.append(make("span", "amount-text", amount));
+  if (onRepeat) {
+    const repeatButton = makeButton("Log again", onRepeat, "Log again: " + title);
+    repeatButton.className = "repeat";
+    row.append(repeatButton);
+  }
   const remove = () => {
     if (confirm(`Delete "${title}"?`)) onRemove();
   };
@@ -118,6 +125,7 @@ function draw() {
   // Lets styles.css use a simple list layout instead of side-by-side columns.
   find("#board").classList.toggle("list", Boolean(drawList));
   drawTabs();
+  drawBackupReminder();
   if (drawList) drawList();
   else drawBoard();
 }
@@ -128,29 +136,31 @@ function drawTabs() {
       const button = make("button", "", board.name);
       button.type = "button";
       if (board === currentBoard) button.setAttribute("aria-current", "page");
-      button.onclick = () => {
-        currentBoard = board;
-        draw();
-        find("#board").scrollLeft = 0;
-      };
+      button.onclick = () => openTab(board);
       return button;
     })
   );
+}
+
+function openTab(tab) {
+  currentBoard = tab;
+  draw();
+  find("#board").scrollLeft = 0;
 }
 
 function drawBoard() {
   find("#board").replaceChildren(
     ...currentBoard.columns.map((column) => {
       const cards = data.cards.filter(
-        (card) => card.board === currentBoard.id && columnOf(card) === column.id
+        (card) => card.board === currentBoard.id && columnOf(card, currentBoard) === column.id
       );
       const section = make("section", "column");
       const addButton = make("button", "", "+ Add card");
       addButton.type = "button";
-      addButton.onclick = () => openDialog(null, column.id);
+      addButton.onclick = () => openDialog(null, column.id, currentBoard);
       section.append(
         make("h2", "", `${column.name} (${cards.length})`),
-        ...cards.map(makeCard),
+        ...cards.map((card) => makeCard(card, currentBoard)),
         addButton
       );
       return section;
@@ -159,32 +169,36 @@ function drawBoard() {
 }
 
 // If you remove a column from config.js, its cards show up in the first column.
-function columnOf(card) {
-  const exists = currentBoard.columns.some((column) => column.id === card.column);
-  return exists ? card.column : currentBoard.columns[0].id;
+function columnOf(card, board) {
+  const exists = board.columns.some((column) => column.id === card.column);
+  return exists ? card.column : board.columns[0].id;
 }
 
-function makeCard(card) {
+// Finished means the column with the id "done", or the last column if there isn't one.
+function isFinished(card, board) {
+  const doneColumn = board.columns.find((column) => column.id === "done") ?? board.columns.at(-1);
+  return columnOf(card, board) === doneColumn.id;
+}
+
+function makeCard(card, board) {
   const button = make("button", "card");
   button.type = "button";
-  button.onclick = () => openDialog(card, columnOf(card));
+  button.onclick = () => openDialog(card, columnOf(card, board), board);
 
   if (card.label) {
     const label = make("span", "label", card.label);
-    const match = currentBoard.labels.find((item) => item.name === card.label);
+    const match = board.labels.find((item) => item.name === card.label);
     label.style.background = match ? match.color : "#4b5563";
     button.append(label);
   }
   button.append(make("span", "title", card.title));
   if (card.notes) button.append(make("span", "notes", card.notes));
-  if (card.due) button.append(makeDueDate(card));
+  if (card.due) button.append(makeDueDate(card, board));
   return button;
 }
 
-function makeDueDate(card) {
-  // A card in the last column counts as finished, so it is never overdue.
-  const finished = columnOf(card) === currentBoard.columns.at(-1).id;
-  const overdue = card.due < daysAgo(0) && !finished;
+function makeDueDate(card, board) {
+  const overdue = card.due < daysAgo(0) && !isFinished(card, board);
   const text = fromDateText(card.due).toLocaleDateString(undefined, { month: "short", day: "numeric" });
   return make("span", overdue ? "due overdue" : "due", (overdue ? "Overdue: " : "Due ") + text);
 }
@@ -208,12 +222,13 @@ async function update(changes) {
 
 // ---------- The add/edit pop-up ----------
 
-function openDialog(card, columnId) {
+function openDialog(card, columnId, board) {
+  editingBoard = board;
   editingId = card ? card.id : null;
   find("#dialog-title").textContent = card ? "Edit card" : "New card";
   find("#delete-button").hidden = !card;
 
-  const labelNames = currentBoard.labels.map((label) => label.name);
+  const labelNames = board.labels.map((label) => label.name);
   // Keep a card's old label as a choice even if it was removed from config.js.
   if (card?.label && !labelNames.includes(card.label)) labelNames.push(card.label);
   fields.label.replaceChildren(
@@ -221,7 +236,7 @@ function openDialog(card, columnId) {
     ...labelNames.map((name) => new Option(name, name))
   );
   fields.column.replaceChildren(
-    ...currentBoard.columns.map((column) => new Option(column.name, column.id))
+    ...board.columns.map((column) => new Option(column.name, column.id))
   );
 
   fields.title.value = card?.title ?? "";
@@ -239,7 +254,7 @@ form.onsubmit = async (event) => {
 
   const card = {
     id: editingId ?? newId(),
-    board: currentBoard.id,
+    board: editingBoard.id,
     column: fields.column.value,
     title,
     notes: fields.notes.value.trim(),
@@ -262,14 +277,48 @@ find("#delete-button").onclick = async () => {
 
 // ---------- Backups ----------
 
-find("#export-button").onclick = () => {
-  const file = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-  const link = make("a");
-  link.href = URL.createObjectURL(file);
-  link.download = `dashboard-backup-${daysAgo(0)}.json`;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-};
+async function exportBackup() {
+  const name = `dashboard-backup-${daysAgo(0)}.json`;
+  const file = new File([JSON.stringify(data, null, 2)], name, { type: "application/json" });
+
+  // Phones get the share menu, where you can pick "Save to Files". Computers download it.
+  const onPhone = matchMedia("(pointer: coarse)").matches;
+  if (onPhone && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+    } catch (error) {
+      if (error.name !== "AbortError") alert("Could not export: " + error.message);
+      return; // closed the menu or it failed, so this doesn't count as a backup
+    }
+  } else {
+    const link = make("a");
+    link.href = URL.createObjectURL(file);
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  }
+  storage.setLastBackup(daysAgo(0));
+  drawBackupReminder();
+}
+
+find("#export-button").onclick = exportBackup;
+find("#backup-now-button").onclick = exportBackup;
+
+function drawBackupReminder() {
+  const hasData = Object.keys(EMPTY_DATA).some((kind) => data[kind].length > 0);
+  const lastBackup = storage.getLastBackup();
+  const due = lastBackup === null || lastBackup <= daysAgo(BACKUP_REMINDER_DAYS);
+
+  find("#backup-reminder").hidden = !(hasData && due);
+  if (lastBackup === null) {
+    find("#backup-message").textContent = "You haven't backed up this device yet.";
+  } else {
+    // Rounding covers the days that are 23 or 25 hours long when clocks change.
+    const milliseconds = fromDateText(daysAgo(0)) - fromDateText(lastBackup);
+    const days = Math.round(milliseconds / (24 * 60 * 60 * 1000));
+    find("#backup-message").textContent = `Last backup: ${days} day${days === 1 ? "" : "s"} ago.`;
+  }
+}
 
 find("#import-button").onclick = () => find("#import-file").click();
 

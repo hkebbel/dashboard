@@ -19,6 +19,12 @@
     </div>
   </header>
 
+  <!-- Only shown when a backup is due -->
+  <div id="backup-reminder" hidden>
+    <span id="backup-message"></span>
+    <button id="backup-now-button" type="button" class="primary">Back up now</button>
+  </div>
+
   <!-- app.js fills these two in, using the boards in config.js -->
   <nav id="tabs" aria-label="Boards"></nav>
 
@@ -31,7 +37,8 @@
 
   <div id="recipe-tools" data-tab="recipes" hidden>
     <input id="recipe-search" type="search" placeholder="Search name or ingredient" aria-label="Search recipes">
-    <button id="new-recipe-button" type="button" class="primary">New recipe</button>
+    <button id="paste-recipe-button" type="button" class="primary">Paste recipe</button>
+    <button id="new-recipe-button" type="button">New recipe</button>
   </div>
 
   <form id="habit-form" class="entry-form" data-tab="habits" hidden>
@@ -40,12 +47,23 @@
     <button type="submit" class="primary">Add</button>
   </form>
 
-  <form id="workout-form" class="entry-form" data-tab="workouts" hidden>
+  <div id="goal-tools" class="entry-form" data-tab="workouts" hidden>
+    <button type="button" class="primary">New goal</button>
+  </div>
+
+  <!-- These two start hidden. workouts.js and sleep.js move them into place on their tabs. -->
+  <form id="workout-form" class="entry-form" hidden>
     <input name="workoutDate" class="short" type="date" required aria-label="Date">
     <select name="workoutType" aria-label="Type"></select>
     <input name="workoutNotes" maxlength="500" placeholder="Notes, like Squats 3x8 at 95 lb" aria-label="Notes" autocomplete="off">
     <input name="minutes" class="short" type="number" inputmode="numeric" min="1" max="1440" placeholder="Minutes" aria-label="Minutes">
     <button type="submit" class="primary">Add</button>
+  </form>
+
+  <form id="sleep-form" hidden>
+    <label>Went to bed <input name="bed" type="time"></label>
+    <label>Woke up <input name="wake" type="time"></label>
+    <button type="submit" class="primary">Save</button>
   </form>
 
   <form id="spending-form" class="entry-form" data-tab="spending" hidden>
@@ -70,6 +88,39 @@
       <div class="dialog-buttons">
         <button id="delete-button" type="button" class="danger">Delete</button>
         <button id="cancel-button" type="button">Cancel</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- The pop-up for pasting a recipe from a website -->
+  <dialog id="paste-dialog" aria-labelledby="paste-title">
+    <form id="paste-form">
+      <h2 id="paste-title">Paste a recipe</h2>
+      <p class="hint">On the website, copy from the recipe's name down to its last step. You can check everything before it's saved.</p>
+      <label>Recipe text <textarea name="recipeText" rows="10" required></textarea></label>
+      <p id="paste-message" role="alert"></p>
+      <div class="dialog-buttons">
+        <button id="cancel-paste-button" type="button">Cancel</button>
+        <button type="submit" class="primary">Fill in recipe</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- The pop-up for adding or editing a fitness goal -->
+  <dialog id="goal-dialog" aria-labelledby="goal-dialog-title">
+    <form id="goal-form">
+      <h2 id="goal-dialog-title"></h2>
+      <label>Goal <input name="goalName" required maxlength="100" placeholder="Like Bench press or 5K time" autocomplete="off"></label>
+      <label>Type <select name="goalType"></select></label>
+      <label>Unit <select name="unit"></select></label>
+      <label id="goal-start-label">Where you are now <input name="start" type="number" inputmode="decimal" min="0" step="any" required></label>
+      <label>Target <input name="target" type="number" inputmode="decimal" min="0" step="any" required></label>
+      <label>Reach it by (optional) <input name="by" type="date"></label>
+      <p class="hint">For times, use decimals: 27.5 minutes is 27:30.</p>
+      <div class="dialog-buttons">
+        <button id="delete-goal-button" type="button" class="danger">Delete</button>
+        <button id="cancel-goal-button" type="button">Cancel</button>
         <button type="submit" class="primary">Save</button>
       </div>
     </form>
@@ -113,9 +164,12 @@
   <script src="storage.js"></script>
   <script src="groceries.js"></script>
   <script src="recipes.js"></script>
+  <script src="recipe-import.js"></script>
+  <script src="sleep.js"></script>
   <script src="habits.js"></script>
   <script src="workouts.js"></script>
   <script src="spending.js"></script>
+  <script src="today.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
