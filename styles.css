@@ -1,0 +1,211 @@
+/* COLORS AND SIZES: change these to restyle the whole app. */
+:root {
+  color-scheme: light dark;
+  --background: #f3f4f6;
+  --column: #e5e7eb;
+  --card: #ffffff;
+  --text: #1f2937;
+  --muted: #4b5563;
+  --border: #9ca3af;
+  --accent: #0f766e;
+  --accent-text: #ffffff;
+  --danger: #b91c1c;
+  --corner: 10px;
+  --column-width: 300px;
+}
+
+/* Used automatically when your device is in dark mode. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #111827;
+    --column: #1f2937;
+    --card: #374151;
+    --text: #f3f4f6;
+    --muted: #d1d5db;
+    --border: #6b7280;
+    --accent: #2dd4bf;
+    --accent-text: #111827;
+    --danger: #fca5a5;
+  }
+}
+
+/* PAGE */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px;
+}
+
+h1 { margin: 0; font-size: 1.4rem; }
+
+button, input, select, textarea {
+  font: inherit; /* 16px text also stops iPhones zooming in on inputs */
+  color: inherit;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--corner);
+  padding: 8px 12px;
+  min-height: 44px; /* easy to tap */
+}
+
+button { cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+button.danger { color: var(--danger); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* TABS */
+#tabs { display: flex; gap: 8px; overflow-x: auto; padding: 4px 16px; }
+#tabs button { flex: none; }
+#tabs button[aria-current="page"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+/* BOARD */
+#board {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 16px;
+}
+
+.column {
+  flex: 0 0 var(--column-width);
+  background: var(--column);
+  border-radius: var(--corner);
+  padding: 12px;
+}
+
+.column h2 { margin: 0 0 12px; font-size: 1rem; }
+.column > button { width: 100%; }
+
+/* CARDS */
+.card {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 12px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.card span { display: block; }
+.card .title { font-weight: 600; }
+.card .notes { margin-top: 4px; color: var(--muted); font-size: 0.9rem; white-space: pre-line; }
+.card .due { margin-top: 8px; color: var(--muted); font-size: 0.85rem; }
+.card .due.overdue { color: var(--danger); font-weight: 600; }
+.card .label {
+  width: fit-content;
+  margin-bottom: 6px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  color: white;
+  font-size: 0.8rem;
+}
+
+/* The "add" forms above the groceries, habits, workouts and spending lists */
+.entry-form { display: flex; flex-wrap: wrap; gap: 8px; max-width: 640px; padding: 16px 16px 0; }
+.entry-form input { flex: 1 1 100%; min-width: 0; }
+.entry-form input.short { flex: 1 1 130px; }
+.entry-form select { flex: 1 1 130px; min-width: 0; }
+
+/* GROCERIES */
+
+#board.list { display: block; max-width: 640px; }
+.grocery-summary { margin: 0 0 12px; color: var(--muted); }
+
+.aisle {
+  margin-bottom: 12px;
+  padding: 12px;
+  background: var(--column);
+  border-radius: var(--corner);
+}
+
+.aisle h2 { margin: 0 0 8px; font-size: 1rem; }
+.grocery-item { display: flex; align-items: center; gap: 8px; }
+.grocery-item label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.grocery-item input { flex: none; width: 24px; height: 24px; min-height: 0; margin: 0; accent-color: var(--accent); }
+.grocery-item button { flex: none; width: 44px; padding: 0; border: none; background: none; color: var(--muted); }
+.grocery-item input:checked + span { color: var(--muted); text-decoration: line-through; }
+
+/* HABITS, WORKOUTS AND SPENDING */
+.stepper { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.stepper button { width: 44px; padding: 0; font-size: 1.4rem; }
+
+.entry { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--card); }
+.entry button { flex: none; width: 44px; padding: 0; border: none; background: none; color: var(--muted); }
+.entry-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.entry-text > span { display: block; }
+.grocery-item input:checked + .entry-text { text-decoration: none; } /* keeps streaks readable */
+.entry-detail { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.amount-text { text-align: right; font-variant-numeric: tabular-nums; }
+.big-number { margin: 0 0 4px; font-size: 2rem; font-weight: 600; }
+
+/* Category name and amount on one line, with the bar below. */
+.bar-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin-top: 12px; }
+.bar { grid-column: 1 / -1; height: 10px; min-width: 2px; background: var(--accent); border-radius: 0 4px 4px 0; }
+
+/* RECIPES */
+#recipe-tools { display: flex; gap: 8px; max-width: 640px; padding: 16px 16px 0; }
+#recipe-search { flex: 1; min-width: 0; }
+#add-to-groceries-button { width: 100%; margin-top: 8px; }
+#recipe-view-steps { white-space: pre-line; overflow-wrap: anywhere; line-height: 1.5; }
+.hint { margin: 0 0 4px; color: var(--muted); font-size: 0.9rem; }
+
+.ingredient-check { display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 0; cursor: pointer; overflow-wrap: anywhere; }
+.ingredient-check input { flex: none; width: 24px; height: 24px; min-height: 0; margin: 0; accent-color: var(--accent); }
+
+/* Amount, name and the remove button on one line, with the aisle below. */
+.ingredient-row { display: grid; grid-template-columns: 100px 1fr 44px; gap: 6px; margin-bottom: 14px; }
+.ingredient-row input, .ingredient-row select { min-width: 0; margin: 0; }
+.ingredient-row select { grid-column: 1 / 3; }
+.ingredient-row button { padding: 0; border: none; background: none; color: var(--muted); }
+#add-ingredient-button { width: 100%; margin-bottom: 16px; }
+
+/* POP-UP */
+dialog {
+  width: min(440px, calc(100vw - 24px));
+  border: 1px solid var(--border);
+  border-radius: var(--corner);
+  background: var(--background);
+  color: var(--text);
+}
+
+dialog::backdrop { background: rgb(0 0 0 / 0.5); }
+dialog h2 { margin: 0 0 12px; font-size: 1.2rem; }
+dialog h3 { margin: 16px 0 8px; font-size: 1rem; }
+dialog label { display: block; margin-bottom: 12px; }
+dialog input, dialog select, dialog textarea { display: block; width: 100%; margin-top: 4px; }
+.dialog-buttons { display: flex; justify-content: flex-end; gap: 8px; }
+#delete-button, #delete-recipe-button { margin-right: auto; }
+button:disabled { opacity: 0.6; cursor: default; }
+
+/* PHONES: one column fills most of the screen, and swiping snaps to the next. */
+@media (max-width: 600px) {
+  :root { --column-width: 85vw; }
+  #board { scroll-snap-type: x mandatory; }
+  .column { scroll-snap-align: center; }
+}

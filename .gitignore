@@ -1,0 +1,4 @@
+# Exported backups contain your personal data, so never upload them.
+# The second line covers backups you have renamed.
+dashboard-backup*
+*.json

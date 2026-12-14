@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Dashboard</title>
+  <!-- Opens full screen, like an app, from an iPhone home screen -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Dashboard">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1 id="app-name"></h1>
+    <div class="backup-buttons">
+      <button id="export-button" type="button">Export</button>
+      <button id="import-button" type="button">Import</button>
+      <input id="import-file" type="file" accept=".json,application/json" hidden>
+    </div>
+  </header>
+
+  <!-- app.js fills these two in, using the boards in config.js -->
+  <nav id="tabs" aria-label="Boards"></nav>
+
+  <!-- Each of these only shows on the tab named in data-tab -->
+  <form id="grocery-form" class="entry-form" data-tab="groceries" hidden>
+    <input name="itemName" required maxlength="100" placeholder="Add an item" aria-label="Item" autocomplete="off">
+    <select name="aisle" aria-label="Aisle"></select>
+    <button type="submit" class="primary">Add</button>
+  </form>
+
+  <div id="recipe-tools" data-tab="recipes" hidden>
+    <input id="recipe-search" type="search" placeholder="Search name or ingredient" aria-label="Search recipes">
+    <button id="new-recipe-button" type="button" class="primary">New recipe</button>
+  </div>
+
+  <form id="habit-form" class="entry-form" data-tab="habits" hidden>
+    <input name="habitName" required maxlength="100" placeholder="Add a habit" aria-label="Habit" autocomplete="off">
+    <select name="routine" aria-label="Routine"></select>
+    <button type="submit" class="primary">Add</button>
+  </form>
+
+  <form id="workout-form" class="entry-form" data-tab="workouts" hidden>
+    <input name="workoutDate" class="short" type="date" required aria-label="Date">
+    <select name="workoutType" aria-label="Type"></select>
+    <input name="workoutNotes" maxlength="500" placeholder="Notes, like Squats 3x8 at 95 lb" aria-label="Notes" autocomplete="off">
+    <input name="minutes" class="short" type="number" inputmode="numeric" min="1" max="1440" placeholder="Minutes" aria-label="Minutes">
+    <button type="submit" class="primary">Add</button>
+  </form>
+
+  <form id="spending-form" class="entry-form" data-tab="spending" hidden>
+    <input name="amount" class="short" type="number" inputmode="decimal" required min="0.01" max="1000000" step="0.01" placeholder="Amount" aria-label="Amount">
+    <select name="category" aria-label="Category"></select>
+    <input name="description" maxlength="200" placeholder="What was it? (optional)" aria-label="Description" autocomplete="off">
+    <input name="spentOn" class="short" type="date" required aria-label="Date">
+    <button type="submit" class="primary">Add</button>
+  </form>
+
+  <main id="board"></main>
+
+  <!-- The pop-up for adding or editing a card -->
+  <dialog id="card-dialog" aria-labelledby="dialog-title">
+    <form id="card-form">
+      <h2 id="dialog-title"></h2>
+      <label>Title <input name="title" required maxlength="200"></label>
+      <label>Notes <textarea name="notes" rows="4"></textarea></label>
+      <label>Due date <input name="due" type="date"></label>
+      <label>Label <select name="label"></select></label>
+      <label>Column <select name="column"></select></label>
+      <div class="dialog-buttons">
+        <button id="delete-button" type="button" class="danger">Delete</button>
+        <button id="cancel-button" type="button">Cancel</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- The pop-up for reading a recipe -->
+  <dialog id="recipe-view" aria-labelledby="recipe-view-name">
+    <h2 id="recipe-view-name"></h2>
+    <h3>Ingredients</h3>
+    <p class="hint">Untick anything you already have.</p>
+    <div id="recipe-view-ingredients"></div>
+    <button id="add-to-groceries-button" type="button" class="primary"></button>
+    <h3>Steps</h3>
+    <p id="recipe-view-steps"></p>
+    <div class="dialog-buttons">
+      <button id="edit-recipe-button" type="button">Edit</button>
+      <button id="close-recipe-button" type="button">Close</button>
+    </div>
+  </dialog>
+
+  <!-- The pop-up for adding or editing a recipe -->
+  <dialog id="recipe-dialog" aria-labelledby="recipe-dialog-title">
+    <form id="recipe-form">
+      <h2 id="recipe-dialog-title"></h2>
+      <label>Name <input name="recipeName" required maxlength="200"></label>
+      <label>Category <select name="category"></select></label>
+      <h3>Ingredients</h3>
+      <div id="ingredient-rows"></div>
+      <button id="add-ingredient-button" type="button">+ Add ingredient</button>
+      <label>Steps <textarea name="steps" rows="6"></textarea></label>
+      <div class="dialog-buttons">
+        <button id="delete-recipe-button" type="button" class="danger">Delete</button>
+        <button id="cancel-recipe-button" type="button">Cancel</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Order matters: app.js uses the files above it -->
+  <script src="config.js"></script>
+  <script src="storage.js"></script>
+  <script src="groceries.js"></script>
+  <script src="recipes.js"></script>
+  <script src="habits.js"></script>
+  <script src="workouts.js"></script>
+  <script src="spending.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
